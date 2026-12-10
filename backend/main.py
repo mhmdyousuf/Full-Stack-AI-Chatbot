@@ -74,7 +74,10 @@ app = FastAPI(title="AI Chatbot API")
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://full-stack-ai-chatbot-pdxle1pwy-ai-projects-2f3b.vercel.app/",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
