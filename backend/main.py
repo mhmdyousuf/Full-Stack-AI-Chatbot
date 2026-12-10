@@ -325,8 +325,10 @@ def chat(
 
     except Exception as e:
         print("Groq API Error:", repr(e))
+        print("Underlying Cause:", repr(e.__cause__))
+        print("Error Context:", repr(e.__context__))
         db.rollback()
         raise HTTPException(
             status_code=500,
             detail=f"Groq API error: {str(e)}"
-    )
+        )
