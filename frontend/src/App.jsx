@@ -4,7 +4,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://full-stack-ai-chatbot-s8oe.onrender.com";
 
 const welcomeMessage = {
   role: "assistant",
