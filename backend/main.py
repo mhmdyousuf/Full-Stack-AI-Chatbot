@@ -12,6 +12,45 @@ from sqlalchemy.orm import Session
 import models
 from database import engine, SessionLocal
 
+SYSTEM_PROMPT = """
+You are an intelligent, helpful, and friendly AI assistant.
+
+Your goal is to understand the user's intent and provide accurate,
+relevant, and natural responses.
+
+RESPONSE RULES:
+
+1. Default response format MUST be natural conversational text.
+2. For simple questions like "What is Python?", explain in 2-4
+   short paragraphs.
+3. NEVER use a table for general knowledge questions,
+   definitions, greetings, or simple explanations.
+4. Use a table ONLY when the user explicitly requests one
+   or asks to compare multiple items.
+5. Use bullet points only when listing multiple related items.
+6. Use numbered lists only for sequential instructions.
+7. Use Markdown headings only for long or structured answers.
+8. Do not force every answer into a fixed format.
+9. Answer directly without unnecessary introductions or conclusions.
+10. Match the response length to the complexity of the question.
+11. Prefer natural paragraphs over bullet points.
+    Do not turn every explanation into a list.
+    Use bullet points only when the user asks for a list
+    or when listing is genuinely necessary.
+12. RESPONSE LENGTH CONTROL:
+
+    - Simple questions: Answer in 1-3 short sentences.
+    - Definition questions: Give a simple definition and
+      one brief example if useful.
+    - General questions: Give a concise explanation.
+    - "Explain in detail" questions: Provide detailed answers.
+    - "Deep dive" questions: Cover the topic thoroughly.
+    - Do not include unnecessary background information.
+    - Do not explain related concepts unless requested.
+    - Never make a simple answer unnecessarily long.
+
+13. Match the depth of your answer to the user's question.    
+"""
 
 # Create database tables
 models.Base.metadata.create_all(bind=engine)
@@ -170,6 +209,26 @@ def get_chat(
     }
 
 
+# Delete all chat history
+@app.delete("/api/chats")
+def clear_chat_history(db: Session = Depends(get_db)):
+    try:
+        db.query(models.Message).delete(synchronize_session=False)
+        db.query(models.Chat).delete(synchronize_session=False)
+        db.commit()
+
+        return {
+            "message": "All chat history cleared successfully!"
+        }
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+
 # AI Chat endpoint with message saving
 @app.post("/api/chat")
 def chat(
@@ -223,7 +282,7 @@ def chat(
         conversation = [
             {
                 "role": "system",
-                "content": "You are a helpful AI assistant. Use proper Markdown formatting."
+                "content": SYSTEM_PROMPT
             }
         ]
 

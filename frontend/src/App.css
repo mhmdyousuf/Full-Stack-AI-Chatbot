@@ -147,31 +147,40 @@ body {
 
 /* Markdown response styling */
 
+.message-content {
+  width: 100%;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .message-content h1,
 .message-content h2,
 .message-content h3 {
-  margin: 12px 0;
+  margin: 14px 0 8px;
+  line-height: 1.3;
 }
 
 .message-content p {
-  margin: 8px 0;
-  line-height: 1.7;
+  margin: 6px 0 10px;
+  line-height: 1.6;
 }
 
 .message-content ul,
 .message-content ol {
   padding-left: 24px;
-  margin: 10px 0;
+  margin: 8px 0 12px;
 }
 
 .message-content li {
-  margin: 6px 0;
+  margin: 4px 0;
+  line-height: 1.6;
 }
 
 .message-content table {
   width: 100%;
   border-collapse: collapse;
-  margin: 15px 0;
+  margin: 12px 0;
   font-size: 14px;
   display: block;
   overflow-x: auto;
@@ -204,11 +213,20 @@ body {
   border-radius: 8px;
   overflow-x: auto;
   margin: 12px 0;
+  white-space: pre;
 }
 
 .message-content pre code {
   background: transparent;
   padding: 0;
+}
+
+.message-content > :first-child {
+  margin-top: 0;
+}
+
+.message-content > :last-child {
+  margin-bottom: 0;
 }
 
 /* Chat History */
@@ -253,4 +271,36 @@ body {
 .history-item:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+.history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.history-header h4 {
+  margin: 0;
+}
+
+.clear-history {
+  background: transparent;
+  color: #e05252;
+  border: 1px solid #e05252;
+  border-radius: 6px;
+  padding: 6px 9px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.clear-history:hover:not(:disabled) {
+  background: #e05252;
+  color: white;
+}
+
+.clear-history:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

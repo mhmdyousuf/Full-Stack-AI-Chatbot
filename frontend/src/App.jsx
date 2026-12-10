@@ -15,6 +15,7 @@ function App() {
   const [messages, setMessages] = useState([welcomeMessage]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [clearing, setClearing] = useState(false);
 
   const [chatId, setChatId] = useState(null);
   const [chatHistory, setChatHistory] = useState([]);
@@ -49,7 +50,7 @@ function App() {
 
   // Open an existing conversation
   const handleOpenChat = async (id) => {
-    if (loading) return;
+    if (loading || clearing) return;
 
     try {
       const response = await fetch(`${API_URL}/api/chats/${id}`);
@@ -68,11 +69,52 @@ function App() {
     }
   };
 
+  // Clear all chat history
+  const handleClearHistory = async () => {
+    if (loading || clearing) return;
+
+    if (chatHistory.length === 0) {
+      alert("No chat history to clear.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Are you sure you want to delete all chat history? This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    setClearing(true);
+
+    try {
+      const response = await fetch(`${API_URL}/api/chats`, {
+        method: "DELETE",
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || "Unable to clear chat history");
+      }
+
+      setChatHistory([]);
+      setMessages([welcomeMessage]);
+      setChatId(null);
+      setInput("");
+
+      alert("All chat history cleared successfully!");
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setClearing(false);
+    }
+  };
+
   // Send message to AI
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!input.trim() || loading) return;
+    if (!input.trim() || loading || clearing) return;
 
     const currentInput = input.trim();
 
@@ -102,10 +144,8 @@ function App() {
         throw new Error(data.detail || "Something went wrong");
       }
 
-      // Store conversation ID
       setChatId(data.chat_id);
 
-      // Display AI response
       setMessages((prev) => [
         ...prev,
         {
@@ -114,7 +154,6 @@ function App() {
         },
       ]);
 
-      // Refresh sidebar history
       await loadChatHistory();
 
     } catch (error) {
@@ -141,7 +180,7 @@ function App() {
         <button
           className="new-chat"
           onClick={handleNewChat}
-          disabled={loading}
+          disabled={loading || clearing}
         >
           + New Chat
         </button>
@@ -155,7 +194,19 @@ function App() {
         </p>
 
         <div className="chat-history">
-          <h4>Recent Chats</h4>
+
+          <div className="history-header">
+            <h4>Recent Chats</h4>
+
+            <button
+              className="clear-history"
+              onClick={handleClearHistory}
+              disabled={loading || clearing || chatHistory.length === 0}
+              title="Delete all chat history"
+            >
+              {clearing ? "Clearing..." : "🗑 Clear"}
+            </button>
+          </div>
 
           {chatHistory.length === 0 ? (
             <p className="sidebar-description">
@@ -169,7 +220,7 @@ function App() {
                   chatId === chat.id ? "active" : ""
                 }`}
                 onClick={() => handleOpenChat(chat.id)}
-                disabled={loading}
+                disabled={loading || clearing}
                 title={chat.title}
               >
                 💬 {chat.title}
@@ -230,10 +281,10 @@ function App() {
             placeholder="Ask me anything..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            disabled={loading}
+            disabled={loading || clearing}
           />
 
-          <button type="submit" disabled={loading}>
+          <button type="submit" disabled={loading || clearing}>
             {loading ? "Wait..." : "Send ➤"}
           </button>
 
